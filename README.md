@@ -125,7 +125,6 @@ We welcome contributions to NEXUS-OS! Please refer to the `CONTRIBUTING.md` file
 - The minimal SETUP flow is not extensively tested and may need some adjustments.
 - The Docker container 'yolo-detection' has been removed, due to performance issues.
 
-
 ## License
 
 Unless otherwise stated, this repository is licensed under Apache-2.0.
@@ -133,9 +132,8 @@ Some subdirectories may be licensed differently; see the local LICENSE files.
 
 ## Acknowledgments
 
-NEXUS-OS is developed by XINTEL and uses ideas or apps/libraries from:
+NEXUS-OS is developed by XINTEL Labs and uses ideas or apps/libraries from:
 
-- Coasys [Github](https://github.com/Coasys)
 - Holochain [Github](https://github.com/holochain)
+- Unyt [Github](https://github.com/unytco)
 - [evcc.io](https://evcc.io/) (Home Energy Management)
-- [Wyoming Protocol](https://github.com/OHF-Voice/wyoming.git) (AI Voice Pipeline)
