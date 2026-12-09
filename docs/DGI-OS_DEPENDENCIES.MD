@@ -30,14 +30,13 @@ DGI-OS can be deployed in different flavors, corresponding to the different use 
 
 ## 2. Dependencies by OS Type
 
-Depending on the type of the underlying operating system NEXUS and ADAM Layer packages require to be compiled accordingly.
+Depending on the type of the underlying operating system, the NEXUS packages require to be compiled accordingly.
 
 | OS Type | Debian/Ubuntu (x86\_64) | Armbian (aarch64) |
 | - | - | - |
 | **Selection \>** | Debian | armbian |
 | **OS related** | to define | to define |
 | **NEXUS** | x86\_64 compiled | aarch64 compile |
-| **ADAM Layer** | x86\_64 compiled | aarch64 compile |
 
 
 ## 3. Dependencies by NPU/GPU Type

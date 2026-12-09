@@ -6,13 +6,13 @@ DGI-OS is a decentralised, privacy-focused operating system designed for **XINTE
 
 ## What is DGI-OS?
 
-**DGI-OS** is primarily built upon our future NEXUS framework, which is an Energy Management framework in Rust. NEXUS is connected to the Adam Layer provided by [**Coasys**](https://coasys.org/), which allows inter-node communication and data exchange.
+**DGI-OS** is primarily built upon our NEXUS framework, which is an Energy Management System in Rust. NEXUS ships with CONNEX, our decentralised communication layer, which allows inter-node communication and data exchange.
 
 At its core, DGI-OS runs on Debian/Armbian and integrates applications through a unique architecture:
 
 - **NEXUS Framework**: The core energy device automation and monitoring happen within NEXUS.
 
-- **Adam Layer**: The Adam Layer from [Coasys](https://coasys.org/), acting as a "Semantic Orchestrator" to create a local semantic web and integrate APIs and AI.
+- **CONNEX**: NEXUS's decentralised communication layer, built on Holochain, enabling inter-node communication and data exchange.
 
 - **Holochain**: An open-source framework for building distributed applications (hApps), enabling agent-centric data integrity and peer-to-peer interactions.
 
@@ -26,7 +26,7 @@ The **DGI-Box** functions as the physical "Brain" of the home, organized into fo
 
 1. **Physical & Networking**: Establishes secure communication using Iroh for peer-to-peer addressing and an integrated LAN router, called DGI IOT Router.
 
-2. **Platform & Middleware**: The runtime environment based on Nix and Rust, managing distributed integrity via Holochain Adam Layer and NEXUS (energy management)
+2. **Platform & Middleware**: The runtime environment based on Nix and Rust, managing distributed integrity via CONNEX (Holochain) and NEXUS (energy management)
 
 3. **Application Framework**: Utilizes Docker (often on top of Nix) to run containerised AI models and services like Frigate (security)
 
