@@ -1,6 +1,6 @@
-# Docker apps for DGI-OS
+# Docker apps for NEXUS-OS
 
-**Summary**: How to install Docker and basic Docker apps for DGI-OS.
+**Summary**: How to install Docker and basic Docker apps for NEXUS-OS.
 
 ---
 
@@ -26,7 +26,7 @@ Ref: [docs.armbian.com/User-Guide_Armbian-Software/Containers](https://docs.armb
 >`d1_docker_init.sh`:
 
 ```bash
-sh /srv/dgi-os/scripts/d1_docker_init.sh
+sh /srv/nexus-os/scripts/d1_docker_init.sh
 ```
 
 After running this script, come back to this document to continue with spinning
@@ -55,7 +55,7 @@ Portainer, which is packaged with [Armbian](armbian/ARMBIAN_SETUP_1.MD).
 
 - **Dockge** is file-centric. It doesn't trap your configuration in a database; your `compose.yaml` files live natively on your disk in `/opt/stacks/`, meaning you can manage, back up, or run standard `docker compose` commands in the terminal just as easily as through its web GUI.
 
-We don't follow the standard basic instructions from the repository to install Dockge. Instead, DGI-OS keeps Docker app data under `/srv/docker`.
+We don't follow the standard basic instructions from the repository to install Dockge. Instead, NEXUS-OS keeps Docker app data under `/srv/docker`.
 
 ```Bash
 #### Create directories that store your stacks and Dockge's store
@@ -104,16 +104,16 @@ Once it spins up, you can access the web UI at `http://<your-hostname-or-ip>:500
 
 ## Docker source copy
 
-The DGI-OS repository contains Docker sources and app data under:
+The NEXUS-OS repository contains Docker sources and app data under:
 
 ```text
-/srv/dgi-os/docker_source/
+/srv/nexus-os/docker_source/
 ```
 
 To copy the full tree into `/srv/docker/` and render placeholders in the copied files, run:
 
 ```bash
-sh /srv/dgi-os/scripts/d1_docker_init.sh
+sh /srv/nexus-os/scripts/d1_docker_init.sh
 ```
 
 
@@ -170,7 +170,7 @@ Homepage [gethomepage.io](https://gethomepage.io) can be installed via Dockge.
 Assets such as background images are automatically copied by `d1_docker_init.sh`:
 
 ```bash
-sh /srv/dgi-os/scripts/d1_docker_init.sh
+sh /srv/nexus-os/scripts/d1_docker_init.sh
 ```
 
 This copies the `_assets/` folder into `/srv/docker/assets/`, which can then be mounted in the Homepage container.
@@ -195,7 +195,7 @@ networks: {}
 
 ### Cloudflared Compose Stack (remote access)
 
-The easiest way to remotely access different apps running on DGI-OS
+The easiest way to remotely access different apps running on NEXUS-OS
 is [Cloudflare Tunnels](https://developers.cloudflare.com/tunnel/).
 
 You can create a dedicated stack in Dockge with a configuration like this:
@@ -215,11 +215,11 @@ services:
 
 You generate the `TUNNEL_TOKEN` in the Cloudflare Zero Trust dashboard.
 
-Once deployed, map your subdomains in Cloudflare to the local services running on the host. DGI-OS also supports templated dashboard links using `MY_URL` and `MY_HOSTNAME`.
+Once deployed, map your subdomains in Cloudflare to the local services running on the host. NEXUS-OS also supports templated dashboard links using `MY_URL` and `MY_HOSTNAME`.
 
-As the most of the apps on DGI-OS are not designed to be exposed to the internet it is highly recommended to use Cloudflare’s Zero Trust Access Control. A guide how to set it up you can find here [[Cloudflare_Tunnels Zero Trust Access]].
+As the most of the apps on NEXUS-OS are not designed to be exposed to the internet it is highly recommended to use Cloudflare’s Zero Trust Access Control. A guide how to set it up you can find here [[Cloudflare_Tunnels Zero Trust Access]].
 ## 6. Continue with Docker AI setup
 
 After the Docker setup is complete, continue with:
 
-- [DGI-OS_SETUP_4_DOCKER_AI](DGI-OS_SETUP_4_DOCKER_AI.MD)
+- [NEXUS-OS_SETUP_4_DOCKER_AI](NEXUS-OS_SETUP_4_DOCKER_AI.MD)

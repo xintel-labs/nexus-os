@@ -1,28 +1,28 @@
-[![Discord](https://img.shields.io/badge/Discord-DGI--OS-5865F2?logo=discord&logoColor=white)](https://discord.gg/Hbxd6vv98v)
+[![Discord](https://img.shields.io/badge/Discord-NEXUS--OS-5865F2?logo=discord&logoColor=white)](https://discord.gg/Hbxd6vv98v)
 
-# DGI-OS
+# NEXUS-OS
 
-**NEXUS-OS** is a decentralised, privacy-focused operating system designed for **XINTEL-DGI nodes** or **Home Hubs** (the **NEXUS-Box**), primarily built upon our NEXUS framework, which is an Energy Management System in Rust. NEXUS ships with CONNEX (our decentralised communication layer), which allows inter-node communication and data exchange. The architecture is designed to resolve the fundamental tension in networked systems between **coherence** (the ability to align and act as one) and **sovereignty** (the freedom of participants to remain independent).
+**NEXUS-OS** is a decentralised, privacy-focused operating system designed for **XINTEL-NEXUS nodes** or **Home Hubs** (the **NEXUS-Box**), primarily built upon our NEXUS framework, which is an Energy Management System in Rust. NEXUS ships with CONNEX (our decentralised communication layer), which allows inter-node communication and data exchange. The architecture is designed to resolve the fundamental tension in networked systems between **coherence** (the ability to align and act as one) and **sovereignty** (the freedom of participants to remain independent).
 
 See the **[NEXUS user guide](https://docs.page/xintel-labs/nexus-docs/)** for product documentation.
 
 The underlying Operating System can be any Debian/Ubuntu or Armbian OS. The apps
-either run on DGI Nexus framework, or as Docker apps.
+either run on the NEXUS framework, or as Docker apps.
 
-Basically DGI-OS can be deployed in different "flavors", corresponding to the
+Basically NEXUS-OS can be deployed in different "flavors", corresponding to the
 different use cases. There are three main use cases or deployment profiles:
 
 ## Deployment Profiles
 
 |     | Deployment Profile | Managed Status | Description & Role |
 | --- | ------------------ | -------------- | ------------------------------------------------------------- |
-| 1st | **DGI-Hub Node** *(XINTEL-DGI Server)* | Fully Managed | Industrial Mini Server anchoring the wider XINTEL-DGI network. |
-| 2nd | **DGI-Sat Node** *(DGI Satellite)* | Fully Managed | Edge nodes deployed as satellites connected upstream to a Core Node. |
-| 3rd | **DGI-Home** *(HEMS)* | Partially Managed | Residential or SME deployment acting as an independent Home Energy Management System (HEMS). |
+| 1st | **NEXUS-Hub Node** *(XINTEL-NEXUS Server)* | Fully Managed | Industrial Mini Server anchoring the wider XINTEL-NEXUS network. |
+| 2nd | **NEXUS-Sat Node** *(NEXUS Satellite)* | Fully Managed | Edge nodes deployed as satellites connected upstream to a Core Node. |
+| 3rd | **NEXUS-Home** *(HEMS)* | Partially Managed | Residential or SME deployment acting as an independent Home Energy Management System (HEMS). |
 
 > [!NOTE]
 > This project is in an early stage and only basic functionalities are present yet.
-> DGI-Hub and DGI-Sat deployments are not yet implemented.
+> NEXUS-Hub and NEXUS-Sat deployments are not yet implemented.
 > Nevertheless, it can already be used to run a Homelab focused on Home Energy Management and / or Home Automation.
 
 **List of potential use cases in the current stage of development:**
@@ -34,21 +34,21 @@ These use cases relate to using RK3576/3588 boards!
 - People who are interested in edge computing on RK3576/3588 boards
 - People who want to run [Frigate NVR](docs/apps/FRIGATE_NVR.md), evcc or Home
   Assistant on a powerful ARM CPU with AI capabilities.
-- DGI-OS comes with a fully Home Assistant compatible local AI stack (voice
+- NEXUS-OS comes with a fully Home Assistant compatible local AI stack (voice
   pipeline, AI inference)
 
 
-More information about DGI-OS: [WHAT IS DGI-OS?](docs/WHAT_IS_DGI-OS.MD)
+More information about NEXUS-OS: [WHAT IS NEXUS-OS?](docs/WHAT_IS_NEXUS-OS.MD)
 and [VISION](docs/VISION.MD).
 
-## What can you get with DGI-OS?
+## What can you get with NEXUS-OS?
 
-- **An IOT LAN**, which means your DGI-Box acts as a local Router and you can separate all your Smart Home devices from the rest of your local network.
+- **An IOT LAN**, which means your NEXUS-Box acts as a local Router and you can separate all your Smart Home devices from the rest of your local network.
 - An easy to manage Docker stack with a graphical UI (Dockge).
 - All the necessary scripts and Docker compose files to install for instance evcc (evcc.io)
 - All the necessary scripts and Docker compose files to install several AI models, as LLM, STT, TTS
-- A pre-configured Dashboard (Homepage Dashboard) to get easy access to the apps and monitor your DGI-Box.
-- If your DGI-Box has sufficient RAM (16GB) you can also run larger AI models, as the provided DeepSeek 1.7b model.
+- A pre-configured Dashboard (Homepage Dashboard) to get easy access to the apps and monitor your NEXUS-Box.
+- If your NEXUS-Box has sufficient RAM (16GB) you can also run larger AI models, as the provided DeepSeek 1.7b model.
 
 ![Dashboard](_assets/Screenshot_Homepage-Dashboard_Draft.avif)
 
@@ -58,15 +58,15 @@ and [VISION](docs/VISION.MD).
 - Minimum of 64GB of storage on the RK3588 board, eMMC or SSD
 - The tools to flash a SD card.
 
-For a more capable DGI-Box we recommend to have 16GB RAM and minimal 128 GB of storage.
+For a more capable NEXUS-Box we recommend to have 16GB RAM and minimal 128 GB of storage.
 
 ## Repository Structure
 
-This `dgi-os` repository contains the core components for deploying and managing DGI-OS. When cloned to your target system (e.g., `/srv/dgi-os`), it will have the following structure:
+This `nexus-os` repository contains the core components for deploying and managing NEXUS-OS. When cloned to your target system (e.g., `/srv/nexus-os`), it will have the following structure:
 
 ```Text
 /srv/
-├── dgi-os/         <-- Git Repository (Pushed/Pulled from GitHub)
+├── nexus-os/         <-- Git Repository (Pushed/Pulled from GitHub)
 │   ├── config/       <-- Configuration templates (dnsmasq.conf.template, etc.)
 │   ├── docker_source/<-- Full Docker stack for Dockge (needs to be copied)
 │   ├── docs/         <-- Documentation
@@ -83,29 +83,29 @@ This `dgi-os` repository contains the core components for deploying and managing
 - `config/`: Configuration templates (e.g., `dnsmasq.conf.template`, etc.).
 - `docker_source/`: Full Docker stack definitions and application data intended to be copied to your machine-specific Docker directory.
 - `docs/`: Comprehensive documentation and detailed step-by-step guides for installation and setup.
-- `scripts/`: Setup and deployment scripts. The current scripted host setup sequence is `s1_init_dgi_os.sh` → `s2_init_env_vars.sh` → `s3_backup_etc_configs.sh` → `networking/s4_deploy_configs.sh` → `networking/s5_apply_configs.sh` → `networking/s6_validate_configs.sh` → `networking/s7_activate_services.sh`. Docker app-data initialization currently begins with `d1_docker_init.sh`.
+- `scripts/`: Setup and deployment scripts. The current scripted host setup sequence is `s1_init_nexus_os.sh` → `s2_init_env_vars.sh` → `s3_backup_etc_configs.sh` → `networking/s4_deploy_configs.sh` → `networking/s5_apply_configs.sh` → `networking/s6_validate_configs.sh` → `networking/s7_activate_services.sh`. Docker app-data initialization currently begins with `d1_docker_init.sh`.
 
 ## Getting Started
 
-To deploy DGI-OS on a fresh RK3588-based system, follow the setup guides in the `docs/` folder.
+To deploy NEXUS-OS on a fresh RK3588-based system, follow the setup guides in the `docs/` folder.
 
 Here's a high-level overview of the main installation phases:
 
-1. **[DGI-OS_SETUP_1](docs/DGI-OS_SETUP_1.MD)**:
+1. **[NEXUS-OS_SETUP_1](docs/NEXUS-OS_SETUP_1.MD)**:
 
    * Flash and boot Armbian.
    * Optionally move the system to eMMC.
-   * Install `git` and clone the repository into `/srv/dgi-os`.
+   * Install `git` and clone the repository into `/srv/nexus-os`.
 
 2. **Choose the setup path**:
 
-   * **[MANUAL PATH](docs/DGI-OS_SETUP_2_MANUAL.MD)** for manual editing and copying.
-   * **[SCRIPTED PATH](docs/DGI-OS_SETUP_2_SCRIPTED.MD)** for the tested host setup scripts.
+   * **[MANUAL PATH](docs/NEXUS-OS_SETUP_2_MANUAL.MD)** for manual editing and copying.
+   * **[SCRIPTED PATH](docs/NEXUS-OS_SETUP_2_SCRIPTED.MD)** for the tested host setup scripts.
 
 
 3. **Network Configuration reference**:
 
-   * Additional network explanations and NAT examples are in [DGI-OS_SETUP_3 NETWORKING](docs/DGI-OS_SETUP_3_NETWORKING.MD).
+   * Additional network explanations and NAT examples are in [NEXUS-OS_SETUP_3 NETWORKING](docs/NEXUS-OS_SETUP_3_NETWORKING.MD).
 
 4. **Docker and dashboard setup**:
 
@@ -113,11 +113,11 @@ Here's a high-level overview of the main installation phases:
    * Deployment of Dockge for user-friendly management of containerized applications.
    * Docker source/app-data initialization begins with `scripts/d1_docker_init.sh`.
    * Steps to deploy other services like EVCC, Whisper (CV), and MMS (TTS) using Dockge.
-   * **[DGI-OS_SETUP_4 DOCKER](docs/DGI-OS_SETUP_4_DOCKER.MD)**
+   * **[NEXUS-OS_SETUP_4 DOCKER](docs/NEXUS-OS_SETUP_4_DOCKER.MD)**
 
 ## Contributing
 
-We welcome contributions to DGI-OS! Please refer to the `CONTRIBUTING.md` file for guidelines on how to contribute, report issues, or suggest enhancements.
+We welcome contributions to NEXUS-OS! Please refer to the `CONTRIBUTING.md` file for guidelines on how to contribute, report issues, or suggest enhancements.
 
 ## Known Issues
 
@@ -133,7 +133,7 @@ Some subdirectories may be licensed differently; see the local LICENSE files.
 
 ## Acknowledgments
 
-DGI-OS is developed by XINTEL and uses ideas or apps/libraries from:
+NEXUS-OS is developed by XINTEL and uses ideas or apps/libraries from:
 
 - Coasys [Github](https://github.com/Coasys)
 - Holochain [Github](https://github.com/holochain)

@@ -1,6 +1,6 @@
-# DGI-OS setup 1
+# NEXUS-OS setup 1
 
-**Summary**: Choose your setup path, clone the DGI-OS repository into `/srv/dgi-os`.
+**Summary**: Choose your setup path, clone the NEXUS-OS repository into `/srv/nexus-os`.
 
 ---
 
@@ -11,7 +11,7 @@ For X86/AMD64 boards with Debian or Ubuntu continue here.
 
 ## 2. Install git
 
-Before using the DGI-OS setup scripts, install `git` manually.
+Before using the NEXUS-OS setup scripts, install `git` manually.
 Without `git` you cannot clone the repository.
 
 ```bash
@@ -23,14 +23,14 @@ sudo apt install -y git
 
 ```bash
 cd /srv
-git clone https://github.com/xintel-labs/dgi-os
+git clone https://github.com/xintel-labs/nexus-os
 ```
 
 The resulting layout should look like this:
 
 ```text
 /srv/
-├── dgi-os/         <-- Git repository
+├── nexus-os/         <-- Git repository
 │   ├── config/       <-- Managed configuration templates and static files
 │   ├── docker_source/ <-- Docker stacks and app data sources
 │   ├── docs/         <-- Documentation
@@ -41,7 +41,7 @@ The resulting layout should look like this:
 
 ## 6. Choose the next setup path
 
-After the repository exists in `/srv/dgi-os`, continue with either:
+After the repository exists in `/srv/nexus-os`, continue with either:
 
-- [DGI-OS_SETUP_2_MANUAL](DGI-OS_SETUP_2_MANUAL.MD)
-- [DGI-OS_SETUP_2_SCRIPTED](DGI-OS_SETUP_2_SCRIPTED.MD)
+- [NEXUS-OS_SETUP_2_MANUAL](NEXUS-OS_SETUP_2_MANUAL.MD)
+- [NEXUS-OS_SETUP_2_SCRIPTED](NEXUS-OS_SETUP_2_SCRIPTED.MD)

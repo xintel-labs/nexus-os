@@ -1,13 +1,13 @@
-# DGI-OS setup 4 – Docker AI
+# NEXUS-OS setup 4 – Docker AI
 
-**Summary**: This guide covers the AI-related Docker services for DGI-OS,
+**Summary**: This guide covers the AI-related Docker services for NEXUS-OS,
 including LLM, STT, TTS, and vision-related stacks.
 
 ---
 
 ## Overview
 
-DGI-OS can run several AI-related services on RK3588 boards.
+NEXUS-OS can run several AI-related services on RK3588 boards.
 These are normally managed as Docker stacks, typically through Dockge.
 
 The exact services you can run depend strongly on available RAM, storage, and NPU support.
@@ -24,10 +24,10 @@ Use Dockge to manage these services from stack directories under:
 /srv/docker/stacks/
 ```
 
-The DGI-OS repository provides source material and examples under:
+The NEXUS-OS repository provides source material and examples under:
 
 ```text
-/srv/dgi-os/docker_source/
+/srv/nexus-os/docker_source/
 ```
 
 ## Example LLM stack
@@ -75,7 +75,7 @@ The FastAPI LLM API is exposed at `http://"MY_HOSTNAME":8081/v1`.
 
 To check the API endpoints from the browser, navigate to `http://"MY_HOSTNAME":8001/docs`.
 
-Now you can run a test with the following command inside DGI-OS.
+Now you can run a test with the following command inside NEXUS-OS.
 
 ```Bash
 curl http://192.168.10.1:8001/v1/chat/completions \
@@ -247,4 +247,4 @@ Remote links can be templated with `MY_URL` in the Homepage config.
 ## Continue
 
 - [Homepage (Dashboard)](HOMEPAGE_%28DASHBOARD%29.MD)
-- [What is DGI-OS?](WHAT_IS_DGI-OS.MD)
+- [What is NEXUS-OS?](WHAT_IS_NEXUS-OS.MD)

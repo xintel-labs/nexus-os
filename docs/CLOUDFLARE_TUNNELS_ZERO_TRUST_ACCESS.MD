@@ -23,7 +23,7 @@ Here is the quick step-by-step guide to setting it up in the Cloudflare Zero Tru
 
 2. Fill out the basic settings:
 
-    - **Application name:** Give it a clear label (e.g., `DGI Node SSH` or `DGI Dashboard`).
+    - **Application name:** Give it a clear label (e.g., `NEXUS Node SSH` or `NEXUS Dashboard`).
 
     - **Session Duration:** Choose how long a user stays authenticated before needing to log in again (e.g., `24 hours`).
 

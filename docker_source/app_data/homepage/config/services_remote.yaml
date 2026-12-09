@@ -15,7 +15,7 @@
         href: https://owebui-hos01.{{MY_URL}}
         description: DeepSeek 1.7b param LLM
 
-- DGI-OS Services:
+- NEXUS-OS Services:
     - Cockpit:
         icon: cockpit.png
         href: https://cockpit-hos01.{{MY_URL}}
@@ -32,7 +32,7 @@
           type: iframe
           src: /images/leases.html
 
-- DGI-OS (AI) Services:
+- NEXUS-OS (AI) Services:
     - Whisper (STT):
         href: http://{{MY_HOSTNAME}}:8000/docs
         icon: /images/homepage_mic_icon.png
@@ -53,6 +53,6 @@
         container: piper
     - Cloudflared:
         icon: cloudflared.png
-        description: Tunnel to the DGI-OS services
+        description: Tunnel to the NEXUS-OS services
         server: my-docker
         container: cloudflare-tunnel

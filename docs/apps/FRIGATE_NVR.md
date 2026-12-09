@@ -1,6 +1,6 @@
 # Frigate NVR
 
-**Summary**: How to install [Frigate NVR](https://docs.frigate.video/) on DGI-OS.
+**Summary**: How to install [Frigate NVR](https://docs.frigate.video/) on NEXUS-OS.
 
 To run Frigate on the RK3588 with hardware-accelerated video decoding (VPU via
 MPP) and object detection (NPU via RKNN), you need to use the dedicated Rockchip
@@ -134,7 +134,7 @@ detectors:
 # Sometimes it helps to add the cameras in the config.yaml and not in the UI
 # and it is in most cases more reliable.
 cameras:
-  dgi_tapo: # Replace with your camera name
+  nexus_tapo: # Replace with your camera name
     ffmpeg:
       inputs:
               - path: rtsp://<username>:<password>@192.168.10.139:554/stream1

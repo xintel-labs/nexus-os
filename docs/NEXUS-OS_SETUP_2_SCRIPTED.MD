@@ -1,6 +1,6 @@
-# DGI-OS scripted setup
+# NEXUS-OS scripted setup
 
-**Summary**: This guide describes the tested scripted setup flow for DGI-OS on
+**Summary**: This guide describes the tested scripted setup flow for NEXUS-OS on
 a fresh RK3588-based system with IoT LAN support.
 
 ---
@@ -12,13 +12,13 @@ Make sure you already:
 1. flashed and booted Armbian,
 2. optionally copied the system to eMMC,
 3. installed `git`,
-4. cloned the repository into `/srv/dgi-os`.
+4. cloned the repository into `/srv/nexus-os`.
 
 At this point the scripted setup begins.
 
 ## Scripted setup sequence
 
-Run the scripts from `/srv/dgi-os/scripts`.
+Run the scripts from `/srv/nexus-os/scripts`.
 
 > [!NOTE]
 > The scripts are run in the order shown below.
@@ -31,7 +31,7 @@ credentials and a DHCP server is installed.
 
 Steps for basic setup:
 
-* `scripts/s1_init_dgi_os.sh`
+* `scripts/s1_init_nexus_os.sh`
 * `scripts/s2_init_env_vars.sh`
 * `scripts/s3_backup_etc_configs.sh`
 * `scripts/s4_deploy_configs.sh`
@@ -39,7 +39,7 @@ Steps for basic setup:
 
 Steps for full IoT LAN setup:
 
-* `scripts/s1_init_dgi_os.sh`
+* `scripts/s1_init_nexus_os.sh`
 * `scripts/s2_init_env_vars.sh`
 * `scripts/networking/s2_init_env_vars_iot.sh`
 * `scripts/s3_backup_etc_configs.sh`
@@ -51,10 +51,10 @@ Steps for full IoT LAN setup:
 ### 1. Install required minimal required packages.
 
 ```bash
-sh s1_init_dgi_os.sh
+sh s1_init_nexus_os.sh
 ```
 
-This installs the required host packages used by DGI-OS.
+This installs the required host packages used by NEXUS-OS.
 
 
 ### 2. Create active variables
@@ -94,10 +94,10 @@ OS_TYPE="debian" # debian/armbian select
 # Read in the docs, how to identify which NPU or GPU type you can use for AI models
 NPU_TYPE="rk3588" # rk3576/rk3588 select
 RAM_SIZE="8gb"
-# There are 3 different flavours to install DGI-OS. (home,satellite,dgi)
+# There are 3 different flavours to install NEXUS-OS. (home,satellite,nexus)
 INSTALL_TYPE="home"
 IOT_LAN="y/n" # if Yes the setup will create an independent IOT_LAN
-MY_HOSTNAME="DGI-OS_xxx"
+MY_HOSTNAME="NEXUS-OS_xxx"
 MY_URL="YourDomainName.net"
 MY_CLOUDFLARE_TOKEN=""
 ```
@@ -122,7 +122,7 @@ file in `/srv/active_setup/`:
 
 ```env
 WIFI_INTERFACE="none"
-WIFI_SSID="DGI-IoT-LAN"
+WIFI_SSID="NEXUS-IoT-LAN"
 WIFI_PASSPHRASE=""
 # Additional variables get added during the setup here.
 ```
@@ -236,7 +236,7 @@ A reboot is strongly recommended after network-related changes.
 
 ### Resolver handling
 
-In the IoT LAN setup, DGI-OS deploys a plain `/etc/resolv.conf` from the managed `config/resolv.conf` file.
+In the IoT LAN setup, NEXUS-OS deploys a plain `/etc/resolv.conf` from the managed `config/resolv.conf` file.
 The current tested resolver design uses:
 
 ```conf
@@ -268,5 +268,5 @@ This makes the setup more portable for cloned images and less technical users.
 
 After the host-side setup is complete, continue with:
 
-- [DGI-OS_SETUP_4_DOCKER](DGI-OS_SETUP_4_DOCKER.MD)
+- [NEXUS-OS_SETUP_4_DOCKER](NEXUS-OS_SETUP_4_DOCKER.MD)
 - [HOMEPAGE_(DASHBOARD)](HOMEPAGE_%28DASHBOARD%29.MD)

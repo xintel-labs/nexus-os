@@ -2,10 +2,10 @@
 # For configuration options and examples, please see:
 # https://gethomepage.dev/configs/bookmarks
 
-- DGI-OS Repo:
+- NEXUS-OS Repo:
     - Github:
         - abbr: GH
-          href: https://github.com/xintel-labs/dgi-os
+          href: https://github.com/xintel-labs/nexus-os
 
 - Social:
     - Discord:
