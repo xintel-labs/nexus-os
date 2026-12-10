@@ -22,7 +22,7 @@ different use cases. There are three main use cases or deployment profiles:
 
 > [!NOTE]
 > This project is in an early stage and only basic functionalities are present yet.
-> NEXUS-Hub is a Work in Progress and NEXUS-Sat deployments are not yet implemented.
+> The NEXUS Framework is a Work in Progress and NEXUS-Sat deployments are not yet implemented.
 > Nevertheless, it can already be used to run a Homelab focused on Home Energy Management and / or Home Automation or for NEXUS Energy Simulation projects.
 
 **List of potential use cases in the current stage of development:**
