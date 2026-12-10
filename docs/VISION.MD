@@ -21,5 +21,3 @@ Xintel is building the open-source infrastructure to transition energy managemen
 **NEXUS-OS** is a **Linux-based operating system** designed to provide a **private and decentralised environment** for managing distributed applications. Its foundation relies on **NEXUS** for energy management and **CONNEX** (built on Holochain) for peer-to-peer integrity and inter-node communication.
 
 The system supports a diverse range of functional layers, including **Unyt** for micro-payments and energy management via our **NEXUS Framework**. Beyond its core stack, the platform facilitates **IoT management** through tools like the NEXUS IoT Router, which integrates with the NEXUS Framework.
-
-Image: **Coherence** (the ability to align and act as one) vs **sovereignty**: ![Coherence vs sovereignty](../_assets/sovereignty-coherence.avif)
