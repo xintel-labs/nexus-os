@@ -2,7 +2,7 @@
 
 # NEXUS-OS
 
-**NEXUS-OS** is a decentralised, privacy-focused operating system designed for **XINTEL-NEXUS nodes** or **Home Hubs** (the **NEXUS-Box**), primarily built upon our NEXUS framework, which is an Energy Management System in Rust. NEXUS ships with CONNEX (our decentralised communication layer), which allows inter-node communication and data exchange. The architecture is designed to resolve the fundamental tension in networked systems between **coherence** (the ability to align and act as one) and **sovereignty** (the freedom of participants to remain independent).
+**NEXUS-OS** is a decentralised, privacy-focused operating system designed for **XINTEL-DGI nodes** or **Home Hubs** (the **NEXUS-Box**), primarily built upon our NEXUS framework, which is an Energy Management System in Rust. NEXUS ships with CONNEX (our decentralised communication layer), which allows inter-node communication and data exchange. The architecture is designed to resolve the fundamental tension in networked systems between **coherence** (the ability to align and act as one) and **sovereignty** (the freedom of participants to remain independent).
 
 See the **[NEXUS user guide](https://docs.page/xintel-labs/nexus-docs/)** for product documentation.
 
@@ -18,12 +18,12 @@ different use cases. There are three main use cases or deployment profiles:
 | --- | ------------------ | -------------- | ------------------------------------------------------------- |
 | 1st | **NEXUS-Hub Node** *(XINTEL-NEXUS Server)* | Fully Managed | Industrial Mini Server anchoring the wider XINTEL-NEXUS network. |
 | 2nd | **NEXUS-Sat Node** *(NEXUS Satellite)* | Fully Managed | Edge nodes deployed as satellites connected upstream to a Core Node. |
-| 3rd | **NEXUS-Home** *(HEMS)* | Partially Managed | Residential or SME deployment acting as an independent Home Energy Management System (HEMS). |
+| 3rd | **NEXUS-Home** *(HEMS)* | Partially Managed | Residential or SME deployment acting as an independent Home Energy Management System (HEMS), or smart home platform. |
 
 > [!NOTE]
 > This project is in an early stage and only basic functionalities are present yet.
-> NEXUS-Hub and NEXUS-Sat deployments are not yet implemented.
-> Nevertheless, it can already be used to run a Homelab focused on Home Energy Management and / or Home Automation.
+> NEXUS-Hub is a Work in Progress and NEXUS-Sat deployments are not yet implemented.
+> Nevertheless, it can already be used to run a Homelab focused on Home Energy Management and / or Home Automation or for NEXUS Energy Simulation projects.
 
 **List of potential use cases in the current stage of development:**
 
@@ -34,8 +34,8 @@ These use cases relate to using RK3576/3588 boards!
 - People who are interested in edge computing on RK3576/3588 boards
 - People who want to run [Frigate NVR](docs/apps/FRIGATE_NVR.md), evcc or Home
   Assistant on a powerful ARM CPU with AI capabilities.
-- NEXUS-OS comes with a fully Home Assistant compatible local AI stack (voice
-  pipeline, AI inference)
+- People who want to run the current NEXUS framework prototype on a edge device,
+  instead on a Linux Desktop or Notebook computer.
 
 
 More information about NEXUS-OS: [WHAT IS NEXUS-OS?](docs/WHAT_IS_NEXUS-OS.MD)
@@ -75,6 +75,7 @@ This `nexus-os` repository contains the core components for deploying and managi
 │   ├── dockge/       <-- Dockge app (compose.yaml)
 │   ├── docker_repos/ <-- Docker repositories files (eg. rkvoice-stream)
 ├── active_setup/     <-- Machine-specific config & active .env (NOT in Git)
+├── nexus/            <-- If installed with the NEXUS framework
 └── backup/           <-- Local system safety backups (NOT in Git)
 ```
 
@@ -128,6 +129,8 @@ We welcome contributions to NEXUS-OS! Please refer to the `CONTRIBUTING.md` file
 ## License
 
 Unless otherwise stated, this repository is licensed under Apache-2.0.
+The NEXUS framework is licensed as non-commercial Business Source License and
+is not yet open sourced.
 Some subdirectories may be licensed differently; see the local LICENSE files.
 
 ## Acknowledgments

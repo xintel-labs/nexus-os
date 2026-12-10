@@ -1,8 +1,9 @@
 # What is NEXUS-OS?
 
-NEXUS-OS is a decentralised, privacy-focused operating system designed for **XINTEL-NEXUS nodes** or **Home Hubs** (the **NEXUS-Box**).
+NEXUS-OS is a decentralised, privacy-focused operating system designed for **XINTEL-DGI nodes** or **Home Hubs** (the **NEXUS-Box**).
 
-> \[!NOTE\] This description of the project aims to inform about what we intend to develop for NEXUS-OS and not the current state.
+> [!NOTE]
+> This description of the project aims to inform about what we intend to develop for NEXUS-OS and only partly the current state.
 
 ## What is NEXUS-OS?
 
@@ -24,11 +25,11 @@ At its core, NEXUS-OS runs on Debian/Armbian and integrates applications through
 
 The **NEXUS-Box** functions as the physical "Brain" of the home, organized into four functional layers:
 
-1. **Physical & Networking**: Establishes secure communication using Iroh for peer-to-peer addressing and an integrated LAN router, called NEXUS IOT Router.
+1. **Physical & Networking**: Establishes secure communication for IOT devices with the integrated LAN router, called NEXUS IOT Router.
 
 2. **Platform & Middleware**: The runtime environment based on Nix and Rust, managing distributed integrity via CONNEX (Holochain) and NEXUS (energy management)
 
-3. **Application Framework**: Utilizes Docker (often on top of Nix) to run containerised AI models and services like Frigate (security)
+3. **Application Framework**: Utilizes Docker (often on top of Nix) to run containerised AI models and services like a local LLM, which you can use for the NEXUS MCP server.
 
 4. **Intelligence & Analytics**: Enables local execution of Small Language Models (SLMs) (up to 7B parameters, such as DeepSeek or Qwen) for predictive analytics and autonomous behaviour.
 
