@@ -9,8 +9,8 @@ case "${0##*/}" in
     ;;
 esac
 
-SCRIPT_DIR="/srv/dgi-os/scripts"
-REPO_ROOT="/srv/dgi-os"
+SCRIPT_DIR="/srv/nexus-os/scripts"
+REPO_ROOT="/srv/nexus-os"
 CONFIG_DIR="$REPO_ROOT/config"
 SOURCE_ROOT="/etc"
 BACKUP_ROOT="/srv/backup/etc/initial_setup"
@@ -65,4 +65,4 @@ done
 
 echo "Step 3 complete: protected initial backup completed from $SOURCE_ROOT to $BACKUP_ROOT
 using entries listed in $CONFIG_DIR"
-echo "Step 3 complete: continuing with next step 4, or with /networking/s4_deploy_config.sh in case of IOT LAN."
+echo "Step 3 complete: continuing with next step 4, or with networking/s4_deploy_configs.sh in case of IOT LAN."

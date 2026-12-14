@@ -3,13 +3,13 @@ set -eu
 
 case "${0##*/}" in
   sh|dash|bash)
-    echo "Error: do not source this script. Run it with 'sh s2_helper_script_iot.sh' or './s2_helper_script.sh'." >&2
+    echo "Error: do not source this script. Run it with 'sh s2_helper_script_iot.sh' or './s2_helper_script_iot.sh'." >&2
     return 1 2>/dev/null || exit 1
     ;;
 esac
 
-SCRIPT_DIR="/srv/dgi-os/scripts"
-REPO_ROOT="/srv/dgi-os"
+SCRIPT_DIR="/srv/nexus-os/scripts"
+REPO_ROOT="/srv/nexus-os"
 TEMPLATE_FILE="$REPO_ROOT/config/iot-lan_conf.env"
 ACTIVE_SETUP_DIR="/srv/active_setup"
 ACTIVE_FILE="$ACTIVE_SETUP_DIR/iot-lan_conf.env"
@@ -52,7 +52,7 @@ WIFI_INTERFACE=$(prompt_value "${WIFI_INTERFACE:-none}" "WiFi interface (none = 
 case "$(printf '%s' "$WIFI_INTERFACE" | tr '[:upper:]' '[:lower:]')" in
   none|-|n|no|'') WIFI_INTERFACE="none"; WIFI_SSID=""; WIFI_PASSPHRASE="" ;;
   *)
-    WIFI_SSID=$(prompt_value "${WIFI_SSID:-DGI-IoT-LAN}" "WiFi SSID")
+    WIFI_SSID=$(prompt_value "${WIFI_SSID:-NEXUS-IoT-LAN}" "WiFi SSID")
     WIFI_PASSPHRASE=$(prompt_value "${WIFI_PASSPHRASE:-}" "WiFi passphrase")
     ;;
 esac

@@ -1,16 +1,16 @@
 #!/bin/sh
 set -eu
-# Step 2: configure persistent environment variables for the DGI-OS IOT LAN setup.
+# Step 2: configure persistent environment variables for the NEXUS-OS IOT LAN setup.
 
 case "${0##*/}" in
   sh|dash|bash)
-    echo "Error: do not source this script. Run it with 'sh s2_init_env_vars.sh' or './s2_init_env_vars.sh'." >&2
+    echo "Error: do not source this script. Run it with 'sh s2_init_env_vars_iot.sh' or './s2_init_env_vars_iot.sh'." >&2
     return 1 2>/dev/null || exit 1
     ;;
 esac
 
-SCRIPT_DIR="/srv/dgi-os/scripts"
-REPO_ROOT="/srv/dgi-os"
+SCRIPT_DIR="/srv/nexus-os/scripts"
+REPO_ROOT="/srv/nexus-os"
 ACTIVE_SETUP_DIR="/srv/active_setup"
 IOT_LAN_TEMPLATE_FILE="$REPO_ROOT/config/iot-lan_conf.env"
 IOT_LAN_ACTIVE_FILE="$ACTIVE_SETUP_DIR/iot-lan_conf.env"
@@ -44,7 +44,7 @@ case "$(printf '%s' "${WIFI_INTERFACE:-}" | tr '[:upper:]' '[:lower:]')" in
   ''|-|n|no) WIFI_INTERFACE="none" ;;
 esac
 
-# Install packages used by the DGI-OS setup for IoT LAN components.
+# Install packages used by the NEXUS-OS setup for IoT LAN components.
 echo "Installing IoT LAN components..."
 case "$(printf '%s' "${WIFI_INTERFACE:-}" | tr '[:upper:]' '[:lower:]')" in
   none)

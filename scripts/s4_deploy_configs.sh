@@ -9,8 +9,8 @@ case "${0##*/}" in
     ;;
 esac
 
-SCRIPT_DIR="/srv/dgi-os/scripts"
-REPO_ROOT="/srv/dgi-os"
+SCRIPT_DIR="/srv/nexus-os/scripts"
+REPO_ROOT="/srv/nexus-os"
 CONFIG_DIR="$REPO_ROOT/config"
 ACTIVE_SETUP_DIR="/srv/active_setup"
 STAGING_ETC_DIR="$ACTIVE_SETUP_DIR/etc"
@@ -87,5 +87,5 @@ if [ "$IOT_LAN" = "y" ]; then
 else
   echo "setup without IOT_LAN completed"
   echo "Applying host configs next"
-  sh "$SCRIPT_DIR/networking/s5_apply_host_configs.sh"
+  sh "$SCRIPT_DIR/s5_apply_host_configs.sh"
 fi
