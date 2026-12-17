@@ -214,6 +214,16 @@ log "Linked $CURRENT_LINK -> $dest"
 # 3. Service user, state dir, persistent env (LAN bind) + unit.
 ensure_user
 mkdir -p "$NEXUS_DATA_DIR"
+# Seed the data dir from the release's bundled DB on first install: the bundle
+# ships the current demo/simulation state under data/ (ADR-034 §2.4), so a fresh
+# node comes up populated instead of empty. Only when the data dir has no DB yet.
+if [ ! -f "$NEXUS_DATA_DIR/nexus.db" ] && [ -f "$dest/data/nexus.db" ]; then
+  log "Seeding $NEXUS_DATA_DIR from the bundled demo state"
+  cp -a "$dest/data/nexus.db" "$NEXUS_DATA_DIR/nexus.db"
+  if [ -f "$dest/data/nexus.db-wal" ]; then
+    cp -a "$dest/data/nexus.db-wal" "$NEXUS_DATA_DIR/nexus.db-wal"
+  fi
+fi
 # The daemon writes its site state (dsl/nexnodes, dsl/fbd, dsl/scada,
 # nexus-features.json) into the release tree until ADR-034 §3.2 moves it under
 # the data dir, so the service user must own both the data dir and the release.
