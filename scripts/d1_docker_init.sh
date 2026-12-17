@@ -32,6 +32,7 @@ else
 fi
 
 # Copy Docker Compose stack into "$TARGET_DIR/" (exclude stacks/)
+armbian-config --cmd CON001
 mkdir -p "$TARGET_DIR"
 for item in "$SOURCE_DIR"/*; do
   [ "$(basename "$item")" = "stacks" ] && continue
