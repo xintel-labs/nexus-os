@@ -50,7 +50,7 @@ and [VISION](docs/VISION.MD).
 - A pre-configured Dashboard (Homepage Dashboard) to get easy access to the apps and monitor your NEXUS-Box.
 - If your NEXUS-Box has sufficient RAM (16GB) you can also run larger AI models, as the provided DeepSeek 1.7b model.
 
-![Dashboard](_assets/Screenshot_Homepage-Dashboard_Draft.avif)
+![Dashboard](_assets/homepage_dashboard.webp)
 
 ## Requirements for RK3576/3588 boards
 
