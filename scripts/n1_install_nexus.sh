@@ -1,0 +1,244 @@
+#!/bin/sh
+set -eu
+# NEXUS framework: install the edge bundle and run it as a persistent systemd
+# service with the dashboard reachable on the LAN.
+#
+# NEXUS ships as a self-contained, air-gapped release bundle
+# (`nexus-edge-<version>-<arch>.tar.zst`, optionally a self-extracting `.run`).
+# This script:
+#   1. unpacks the bundle into /srv/nexus/<bundle-dir>/ and points the stable
+#      /srv/nexus/current symlink at it (an upgrade just re-points the symlink);
+#   2. writes /etc/nexus/nexus.env with NEXUS_WEB_BIND=all so the dashboard is
+#      reachable on the LAN — the daemon binds loopback only by default
+#      (ADR-034 / AGENTS.md "bind localhost only in Phase 1");
+#   3. installs and enables a systemd unit that runs /srv/nexus/current.
+#
+# Usage:
+#   sh n1_install_nexus.sh [path/to/nexus-edge-<version>-<arch>.tar.zst]
+#
+# With no argument it looks for a bundle beside this script, in /srv/nexus-os,
+# or in /srv/nexus. No release is published yet, so pass the bundle path
+# explicitly until one lands. If a release is already unpacked under
+# /srv/nexus/nexus-edge-* and no bundle is given, that release is used.
+
+case "${0##*/}" in
+  sh|dash|bash)
+    echo "Error: do not source this script. Run it with 'sh n1_install_nexus.sh' or './n1_install_nexus.sh'." >&2
+    return 1 2>/dev/null || exit 1
+    ;;
+esac
+
+REPO_ROOT="/srv/nexus-os"
+NEXUS_ROOT="/srv/nexus"
+NEXUS_DATA_DIR="$NEXUS_ROOT/data"
+CURRENT_LINK="$NEXUS_ROOT/current"
+ENV_DIR="/etc/nexus"
+ENV_FILE="$ENV_DIR/nexus.env"
+UNIT_FILE="/etc/systemd/system/nexus.service"
+WEB_PORT="${NEXUS_WEB_PORT:-8080}"
+# Dedicated unprivileged service user (never run the daemon as root).
+NEXUS_USER="nexus"
+
+# Progress goes to stderr so functions that return a value (the bundle path) can
+# keep stdout clean for `$(...)` capture.
+log() { printf '%s\n' "$*" >&2; }
+die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+
+require_root() {
+  [ "$(id -u)" -eq 0 ] || die "run as root (sudo sh $0)"
+}
+
+require_cmd() {
+  command -v "$1" >/dev/null 2>&1 || die "required command '$1' not found (install it first)"
+}
+
+# Create the dedicated system user that runs the daemon. No login shell and no
+# home of its own: all state lives under NEXUS_DATA_DIR.
+ensure_user() {
+  if id "$NEXUS_USER" >/dev/null 2>&1; then
+    log "User $NEXUS_USER already exists"
+  else
+    log "Creating system user $NEXUS_USER"
+    useradd --system --no-create-home --home-dir "$NEXUS_DATA_DIR" \
+      --shell /usr/sbin/nologin --comment "NEXUS edge daemon" "$NEXUS_USER"
+  fi
+}
+
+# Locate the release bundle: explicit argument, else the newest
+# nexus-edge-*.tar.zst beside this script / in the repo / in /srv/nexus.
+# Prints the path on stdout; returns non-zero if none is found.
+find_bundle() {
+  if [ "$#" -ge 1 ] && [ -n "$1" ]; then
+    [ -f "$1" ] || die "bundle not found: $1"
+    printf '%s\n' "$1"
+    return 0
+  fi
+  for dir in "$(dirname "$0")" "$REPO_ROOT" "$NEXUS_ROOT"; do
+    candidate="$(ls -1t "$dir"/nexus-edge-*.tar.zst 2>/dev/null | head -n1 || true)"
+    if [ -n "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Newest already-unpacked release directory under /srv/nexus, if any. The
+# trailing `/` in the glob restricts the match to directories, so a stray
+# nexus-edge-*.tar.zst file is never mistaken for an unpacked release.
+find_existing_release() {
+  ls -1dt "$NEXUS_ROOT"/nexus-edge-*/ 2>/dev/null | head -n1 | sed 's:/$::' || true
+}
+
+# Unpack the bundle into /srv/nexus/<bundle-dir> and print that directory.
+unpack_bundle() {
+  bundle="$1"
+  case "$bundle" in
+    *.tar.zst)
+      base="$(basename "$bundle" .tar.zst)"
+      dest="$NEXUS_ROOT/$base"
+      if [ -x "$dest/bin/nexus-core" ]; then
+        log "Release already unpacked at $dest"
+      else
+        log "Unpacking $bundle -> $dest"
+        mkdir -p "$dest"
+        # The tarball holds bin/, assets/, dsl/, ... at its top level, so extract
+        # straight into the release dir.
+        zstd -dc "$bundle" | tar -xf - -C "$dest"
+      fi
+      ;;
+    *.run)
+      base="$(basename "$bundle" .run)"
+      dest="$NEXUS_ROOT/$base"
+      if [ -x "$dest/bin/nexus-core" ]; then
+        log "Release already unpacked at $dest"
+      else
+        log "Running self-extracting installer $bundle in $NEXUS_ROOT"
+        ( cd "$NEXUS_ROOT" && sh "$bundle" )
+      fi
+      ;;
+    *)
+      die "unsupported bundle type: $bundle (expected .tar.zst or .run)"
+      ;;
+  esac
+  [ -x "$dest/bin/nexus-core" ] || die "unpacked release is missing bin/nexus-core: $dest"
+  printf '%s\n' "$dest"
+}
+
+# Write /etc/nexus/nexus.env, preserving an existing file but guaranteeing the
+# LAN-bind key is present.
+write_env_file() {
+  mkdir -p "$ENV_DIR"
+  if [ -f "$ENV_FILE" ]; then
+    log "Keeping existing $ENV_FILE"
+    if ! grep -q '^NEXUS_WEB_BIND=' "$ENV_FILE"; then
+      printf 'NEXUS_WEB_BIND=all\n' >> "$ENV_FILE"
+      log "Added NEXUS_WEB_BIND=all to $ENV_FILE"
+    fi
+  else
+    log "Writing $ENV_FILE"
+    cat > "$ENV_FILE" <<EOF
+# NEXUS edge daemon environment (read by nexus.service, ADR-034).
+NEXUS_DATA_DIR=$NEXUS_DATA_DIR
+NEXUS_WEB_PORT=$WEB_PORT
+# Expose the dashboard on the LAN. The daemon binds loopback only by default;
+# `all` binds [IP_ADDRESS] + [IP_ADDRESS]. There is no auth yet (ADR-040), so only
+# do this on a trusted network.
+NEXUS_WEB_BIND=all
+EOF
+  fi
+  chmod 0644 "$ENV_FILE"
+}
+
+# Install a systemd unit adapted to the /srv/nexus layout. Deliberately NOT the
+# stock packaging/nexus.service: that one targets /opt/nexus + /var/lib/nexus and
+# uses ProtectSystem=strict, which would block the daemon writing its site tree
+# (dsl/, nexus-features.json) inside the release dir.
+write_unit() {
+  log "Writing $UNIT_FILE"
+  cat > "$UNIT_FILE" <<EOF
+[Unit]
+Description=NEXUS edge daemon (Matter accessory + EMS dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Run unprivileged as the dedicated service user (never root). The daemon binds
+# only non-privileged ports (8080/5540) and writes only under the data dir + the
+# release tree, so it never needs root.
+User=$NEXUS_USER
+Group=$NEXUS_USER
+ExecStart=$CURRENT_LINK/bin/nexus-core run-merged
+WorkingDirectory=$CURRENT_LINK
+EnvironmentFile=-$ENV_FILE
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  chmod 0644 "$UNIT_FILE"
+}
+
+# Stop any manually-started daemon so the service can bind the port.
+stop_manual() {
+  if [ -x "$NEXUS_ROOT/stop.sh" ]; then
+    log "Stopping any manually-started daemon"
+    ( cd "$NEXUS_ROOT" && ./stop.sh ) || true
+  fi
+  pkill -f 'nexus-core run-merged' 2>/dev/null || true
+  sleep 1
+}
+
+require_root
+require_cmd zstd
+require_cmd tar
+require_cmd systemctl
+
+# 1. Resolve the release: unpack a bundle if given/found, else use an existing
+#    unpacked release.
+dest=""
+if bundle="$(find_bundle "$@")"; then
+  dest="$(unpack_bundle "$bundle")"
+else
+  dest="$(find_existing_release)"
+  [ -n "$dest" ] || die "no nexus-edge-*.tar.zst found and no unpacked release under $NEXUS_ROOT; pass the bundle path explicitly (no release published yet)"
+  log "No bundle given; using existing release $dest"
+fi
+
+# 2. Point the stable `current` symlink at the release (atomic replace).
+ln -sfn "$dest" "$CURRENT_LINK"
+log "Linked $CURRENT_LINK -> $dest"
+
+# 3. Service user, state dir, persistent env (LAN bind) + unit.
+ensure_user
+mkdir -p "$NEXUS_DATA_DIR"
+# The daemon writes its site state (dsl/nexnodes, dsl/fbd, dsl/scada,
+# nexus-features.json) into the release tree until ADR-034 §3.2 moves it under
+# the data dir, so the service user must own both the data dir and the release.
+# NOTE: an upgrade stages a new release as root; re-run this script (or chown
+# the new release to $NEXUS_USER) so the service can still write site state.
+chown -R "$NEXUS_USER:$NEXUS_USER" "$NEXUS_DATA_DIR" "$dest"
+write_env_file
+write_unit
+
+# 4. Swap from the manual launcher to the managed service.
+stop_manual
+systemctl daemon-reload
+systemctl enable --now nexus.service
+
+# 5. Report.
+sleep 2
+log "Service status:"
+systemctl --no-pager --full status nexus.service 2>/dev/null | sed -n '1,6p' >&2 || true
+if ss -ltn 2>/dev/null | grep -q ":$WEB_PORT "; then
+  log "Dashboard listening on port $WEB_PORT (expect [IP_ADDRESS]:$WEB_PORT for LAN access)"
+else
+  log "Warning: nothing listening on port $WEB_PORT yet; check 'journalctl -u nexus.service -n 50'"
+fi
+
+log "Step complete: NEXUS runs as nexus.service (user $NEXUS_USER) with NEXUS_WEB_BIND=all."
+log "  env:   $ENV_FILE"
+log "  unit:  $UNIT_FILE"
+log "  logs:  journalctl -u nexus.service -f"

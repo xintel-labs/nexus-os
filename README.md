@@ -84,7 +84,7 @@ This `nexus-os` repository contains the core components for deploying and managi
 - `config/`: Configuration templates (e.g., `dnsmasq.conf.template`, etc.).
 - `docker_source/`: Full Docker stack definitions and application data intended to be copied to your machine-specific Docker directory.
 - `docs/`: Comprehensive documentation and detailed step-by-step guides for installation and setup.
-- `scripts/`: Setup and deployment scripts. The current scripted host setup sequence is `s1_init_nexus_os.sh` → `s2_init_env_vars.sh` → `s3_backup_etc_configs.sh` → `networking/s4_deploy_configs.sh` → `networking/s5_apply_configs.sh` → `networking/s6_validate_configs.sh` → `networking/s7_activate_services.sh`. Docker app-data initialization currently begins with `d1_docker_init.sh`.
+- `scripts/`: Setup and deployment scripts. The current scripted host setup sequence is `s1_init_nexus_os.sh` → `s2_init_env_vars.sh` → `s3_backup_etc_configs.sh` → `networking/s4_deploy_configs.sh` → `networking/s5_apply_configs.sh` → `networking/s6_validate_configs.sh` → `networking/s7_activate_services.sh`. Docker app-data initialization currently begins with `d1_docker_init.sh`. The NEXUS framework itself is installed by `n1_install_nexus.sh` (unpacks the release bundle into `/srv/nexus`, installs `nexus.service`, and persists `NEXUS_WEB_BIND=all` so the dashboard is reachable on the LAN).
 
 ## Getting Started
 
