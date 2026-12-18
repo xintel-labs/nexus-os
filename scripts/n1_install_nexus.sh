@@ -233,6 +233,15 @@ chown -R "$NEXUS_USER:$NEXUS_USER" "$NEXUS_DATA_DIR" "$dest"
 write_env_file
 write_unit
 
+# Install the polkit rule so the unprivileged daemon can restart its own unit
+# (`POST /api/restart-features` -> `systemctl restart nexus.service`). Without it
+# polkit refuses the restart with "interactive authentication required".
+if [ -f "$dest/packaging/nexus-restart.rules" ]; then
+  install -D -m 0644 "$dest/packaging/nexus-restart.rules" \
+    /etc/polkit-1/rules.d/50-nexus-restart.rules
+  log "Installed polkit rule for restart-features"
+fi
+
 # 4. Swap from the manual launcher to the managed service.
 stop_manual
 systemctl daemon-reload
