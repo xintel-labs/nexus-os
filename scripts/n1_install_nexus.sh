@@ -90,7 +90,25 @@ find_existing_release() {
   ls -1dt "$NEXUS_ROOT"/nexus-edge-*/ 2>/dev/null | head -n1 | sed 's:/$::' || true
 }
 
+# Extract the `git <sha>` field from `nexus-core --version` output.
+installed_git_sha() {
+  "$1" --version 2>/dev/null | sed -n 's/.*git \([0-9a-f]\{7,\}\).*/\1/p' | head -n1
+}
+
+# Extract the `git_sha` field from the bundle's manifest.json without unpacking
+# (decompress the tarball and pull just that file to stdout; no jq).
+bundle_git_sha() {
+  zstd -dc "$1" 2>/dev/null | tar -xO -f - manifest.json 2>/dev/null | \
+    sed -n 's/.*"git_sha"[[:space:]]*:[[:space:]]*"\([0-9a-f]\{7,\}\)".*/\1/p' | head -n1
+}
+
 # Unpack the bundle into /srv/nexus/<bundle-dir> and print that directory.
+#
+# The version in the bundle name stays `0.1.0` during development, so a re-install
+# of a *newer* build lands in the same directory as the previous one. We compare
+# the bundle's git SHA (from manifest.json) with the installed binary's
+# (`nexus-core --version`) and re-unpack when they differ — otherwise a
+# same-version re-install would silently keep the old binary.
 unpack_bundle() {
   bundle="$1"
   case "$bundle" in
@@ -98,24 +116,31 @@ unpack_bundle() {
       base="$(basename "$bundle" .tar.zst)"
       dest="$NEXUS_ROOT/$base"
       if [ -x "$dest/bin/nexus-core" ]; then
-        log "Release already unpacked at $dest"
-      else
-        log "Unpacking $bundle -> $dest"
-        mkdir -p "$dest"
-        # The tarball holds bin/, assets/, dsl/, ... at its top level, so extract
-        # straight into the release dir.
-        zstd -dc "$bundle" | tar -xf - -C "$dest"
+        want="$(bundle_git_sha "$bundle")"
+        have="$(installed_git_sha "$dest/bin/nexus-core")"
+        if [ -n "$want" ] && [ "$want" = "$have" ]; then
+          log "Release already unpacked at $dest (git $have)"
+          printf '%s\n' "$dest"
+          return 0
+        fi
+        log "Re-unpacking $bundle -> $dest (installed git ${have:-unknown}, bundle git ${want:-unknown})"
+        rm -rf "$dest"
       fi
+      log "Unpacking $bundle -> $dest"
+      mkdir -p "$dest"
+      # The tarball holds bin/, assets/, dsl/, ... at its top level, so extract
+      # straight into the release dir.
+      zstd -dc "$bundle" | tar -xf - -C "$dest"
       ;;
     *.run)
       base="$(basename "$bundle" .run)"
       dest="$NEXUS_ROOT/$base"
       if [ -x "$dest/bin/nexus-core" ]; then
-        log "Release already unpacked at $dest"
-      else
-        log "Running self-extracting installer $bundle in $NEXUS_ROOT"
-        ( cd "$NEXUS_ROOT" && sh "$bundle" )
+        log "Re-unpacking $bundle -> $dest"
+        rm -rf "$dest"
       fi
+      log "Running self-extracting installer $bundle in $NEXUS_ROOT"
+      ( cd "$NEXUS_ROOT" && sh "$bundle" )
       ;;
     *)
       die "unsupported bundle type: $bundle (expected .tar.zst or .run)"
