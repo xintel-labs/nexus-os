@@ -324,6 +324,12 @@ if [ "$seeded" = "1" ]; then
   "$NEXUS_BIN" settings set server_identity.icon_color "${NEXUS_ICON_COLOR:-#FFFFFF}" \
     || log "warning: could not set icon color"
 fi
+# Mark the DB as stamped so the launcher's first-run stamp (start_nexus.sh) does
+# not overwrite the operator's credentials on a later start. Created even when
+# an existing DB was kept, so a manual start never re-stamps it.
+if [ -f "$NEXUS_DATA_DIR/nexus.db" ]; then
+  touch "$NEXUS_DATA_DIR/.nexus-stamped"
+fi
 # The daemon writes its site state (dsl/nexnodes, dsl/fbd, dsl/scada,
 # nexus-features.json) into the release tree until ADR-034 §3.2 moves it under
 # the data dir, so the service user must own both the data dir and the release.
