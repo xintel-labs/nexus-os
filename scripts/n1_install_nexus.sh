@@ -20,6 +20,14 @@ set -eu
 # or in /srv/nexus. No release is published yet, so pass the bundle path
 # explicitly until one lands. If a release is already unpacked under
 # /srv/nexus/nexus-edge-* and no bundle is given, that release is used.
+#
+# On first install the seeded demo DB is stamped with the deployment's
+# credentials and server identity (override via env vars):
+#   NEXUS_ADMIN_PASSWORD     (default: admin)
+#   NEXUS_OPERATOR_PASSWORD  (default: operator)
+#   NEXUS_DEMO_PASSWORD      (default: nexomation)
+#   NEXUS_SERVER_NAME        (default: NEXUS Demo)
+#   NEXUS_ICON_COLOR         (default: #FFFFFF)
 
 case "${0##*/}" in
   sh|dash|bash)
@@ -242,12 +250,33 @@ mkdir -p "$NEXUS_DATA_DIR"
 # Seed the data dir from the release's bundled DB on first install: the bundle
 # ships the current demo/simulation state under data/ (ADR-034 §2.4), so a fresh
 # node comes up populated instead of empty. Only when the data dir has no DB yet.
+seeded=0
 if [ ! -f "$NEXUS_DATA_DIR/nexus.db" ] && [ -f "$dest/data/nexus.db" ]; then
   log "Seeding $NEXUS_DATA_DIR from the bundled demo state"
   cp -a "$dest/data/nexus.db" "$NEXUS_DATA_DIR/nexus.db"
   if [ -f "$dest/data/nexus.db-wal" ]; then
     cp -a "$dest/data/nexus.db-wal" "$NEXUS_DATA_DIR/nexus.db-wal"
   fi
+  seeded=1
+fi
+
+# Stamp the deployment's credentials and server identity onto the freshly seeded
+# demo DB (offline, before the daemon starts). Only on first install — an
+# existing DB keeps the operator's own values. Override via env vars.
+if [ "$seeded" = "1" ]; then
+  NEXUS_BIN="$dest/bin/nexus-core"
+  export NEXUS_DB="$NEXUS_DATA_DIR/nexus.db"
+  log "Stamping demo credentials and server identity"
+  "$NEXUS_BIN" user set-password admin "${NEXUS_ADMIN_PASSWORD:-admin}" \
+    || log "warning: could not set admin password"
+  "$NEXUS_BIN" user set-password operator "${NEXUS_OPERATOR_PASSWORD:-operator}" \
+    || log "warning: could not set operator password"
+  "$NEXUS_BIN" user set-password demo "${NEXUS_DEMO_PASSWORD:-nexomation}" \
+    || log "warning: could not set demo password"
+  "$NEXUS_BIN" settings set server_identity.name "${NEXUS_SERVER_NAME:-NEXUS Demo}" \
+    || log "warning: could not set server name"
+  "$NEXUS_BIN" settings set server_identity.icon_color "${NEXUS_ICON_COLOR:-#FFFFFF}" \
+    || log "warning: could not set icon color"
 fi
 # The daemon writes its site state (dsl/nexnodes, dsl/fbd, dsl/scada,
 # nexus-features.json) into the release tree until ADR-034 §3.2 moves it under
