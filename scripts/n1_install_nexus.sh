@@ -28,6 +28,12 @@ set -eu
 #   NEXUS_DEMO_PASSWORD      (default: nexomation)
 #   NEXUS_SERVER_NAME        (default: NEXUS Demo)
 #   NEXUS_ICON_COLOR         (default: #FFFFFF)
+#   NEXUS_RESEED             (default: 0) 1 = replace an existing DB with the
+#                            bundled demo state (the old DB is backed up first).
+#
+# A stale demo DB (one with no EMS domains while the bundle ships some) is
+# detected and re-seeded automatically, because keeping it would leave the
+# EMS/SCADA menus empty.
 
 case "${0##*/}" in
   sh|dash|bash)
@@ -229,10 +235,15 @@ require_cmd zstd
 require_cmd tar
 require_cmd systemctl
 
-# 1. Resolve the release: unpack a bundle if given/found, else use an existing
-#    unpacked release.
+# 1. Resolve the release: if this installer was shipped inside an unpacked
+#    release (it sits beside bin/), use that release directly; otherwise unpack
+#    a bundle if given/found, else use an existing unpacked release.
 dest=""
-if bundle="$(find_bundle "$@")"; then
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "$script_dir/bin/nexus-core" ]; then
+  dest="$script_dir"
+  log "Using the release this installer was shipped in: $dest"
+elif bundle="$(find_bundle "$@")"; then
   dest="$(unpack_bundle "$bundle")"
 else
   dest="$(find_existing_release)"
@@ -247,17 +258,52 @@ log "Linked $CURRENT_LINK -> $dest"
 # 3. Service user, state dir, persistent env (LAN bind) + unit.
 ensure_user
 mkdir -p "$NEXUS_DATA_DIR"
-# Seed the data dir from the release's bundled DB on first install: the bundle
-# ships the current demo/simulation state under data/ (ADR-034 §2.4), so a fresh
-# node comes up populated instead of empty. Only when the data dir has no DB yet.
+# Count EMS domains in a registry DB via the offline `db info` CLI. Inspects a
+# copy so we never mutate the bundle's seeded DB (Registry::open may create
+# -wal/-shm sidecars). Prints the number, or nothing if unreadable.
+db_ems_domains() {
+  tmp="$(mktemp)"
+  cp "$1" "$tmp"
+  [ -f "$1-wal" ] && cp "$1-wal" "$tmp-wal"
+  NEXUS_DB="$tmp" "$2" db info 2>/dev/null | sed -n 's/^ems_domains: //p' | head -n1
+  rm -f "$tmp" "$tmp-wal" "$tmp-shm"
+}
+
+# Seed the data dir from the release's bundled DB: the bundle ships the current
+# demo/simulation state under data/ (ADR-034 §2.4), so a fresh node comes up
+# populated instead of empty. Seed when:
+#   * there is no DB yet (first install),
+#   * NEXUS_RESEED=1 (operator asks for a reset), or
+#   * the existing DB is a stale demo DB — it has no EMS domains while the
+#     bundle ships some (e.g. a DB created before the EMS domain tables).
+# A DB that already has EMS domains is the operator's and is kept.
 seeded=0
-if [ ! -f "$NEXUS_DATA_DIR/nexus.db" ] && [ -f "$dest/data/nexus.db" ]; then
-  log "Seeding $NEXUS_DATA_DIR from the bundled demo state"
-  cp -a "$dest/data/nexus.db" "$NEXUS_DATA_DIR/nexus.db"
-  if [ -f "$dest/data/nexus.db-wal" ]; then
-    cp -a "$dest/data/nexus.db-wal" "$NEXUS_DATA_DIR/nexus.db-wal"
+if [ -f "$dest/data/nexus.db" ]; then
+  seed_reason=""
+  if [ ! -f "$NEXUS_DATA_DIR/nexus.db" ]; then
+    seed_reason="no existing database"
+  elif [ "${NEXUS_RESEED:-0}" = "1" ]; then
+    seed_reason="NEXUS_RESEED=1"
+  else
+    existing_ems="$(db_ems_domains "$NEXUS_DATA_DIR/nexus.db" "$dest/bin/nexus-core")"
+    bundle_ems="$(db_ems_domains "$dest/data/nexus.db" "$dest/bin/nexus-core")"
+    if [ "${existing_ems:-0}" = "0" ] && [ -n "${bundle_ems:-}" ] && [ "$bundle_ems" != "0" ]; then
+      seed_reason="existing DB has no EMS domains but the bundle ships $bundle_ems"
+    fi
   fi
-  seeded=1
+  if [ -n "$seed_reason" ]; then
+    if [ -f "$NEXUS_DATA_DIR/nexus.db" ]; then
+      backup="$NEXUS_DATA_DIR/nexus.db.pre-reseed-$(date +%Y%m%d%H%M%S)"
+      log "Backing up existing DB to $backup"
+      cp -a "$NEXUS_DATA_DIR/nexus.db" "$backup"
+    fi
+    log "Seeding $NEXUS_DATA_DIR from the bundled demo state ($seed_reason)"
+    cp -a "$dest/data/nexus.db" "$NEXUS_DATA_DIR/nexus.db"
+    if [ -f "$dest/data/nexus.db-wal" ]; then
+      cp -a "$dest/data/nexus.db-wal" "$NEXUS_DATA_DIR/nexus.db-wal"
+    fi
+    seeded=1
+  fi
 fi
 
 # Stamp the deployment's credentials and server identity onto the freshly seeded
