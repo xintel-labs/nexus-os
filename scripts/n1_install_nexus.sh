@@ -17,9 +17,10 @@ set -eu
 #   sh n1_install_nexus.sh [path/to/nexus-edge-<version>-<arch>.tar.zst]
 #
 # With no argument it looks for a bundle beside this script, in /srv/nexus-os,
-# or in /srv/nexus. No release is published yet, so pass the bundle path
-# explicitly until one lands. If a release is already unpacked under
-# /srv/nexus/nexus-edge-* and no bundle is given, that release is used.
+# or in /srv/nexus. Releases are published at
+# https://github.com/xintel-labs/nexus-os/releases (tag `nexus-edge-<version>`);
+# pass the downloaded bundle path explicitly. If a release is already unpacked
+# under /srv/nexus/nexus-edge-* and no bundle is given, that release is used.
 #
 # On first install the seeded demo DB is stamped with the deployment's
 # credentials and server identity (override via env vars):
@@ -247,7 +248,7 @@ elif bundle="$(find_bundle "$@")"; then
   dest="$(unpack_bundle "$bundle")"
 else
   dest="$(find_existing_release)"
-  [ -n "$dest" ] || die "no nexus-edge-*.tar.zst found and no unpacked release under $NEXUS_ROOT; pass the bundle path explicitly (no release published yet)"
+  [ -n "$dest" ] || die "no nexus-edge-*.tar.zst found and no unpacked release under $NEXUS_ROOT; pass the bundle path explicitly (download a release from https://github.com/xintel-labs/nexus-os/releases)"
   log "No bundle given; using existing release $dest"
 fi
 

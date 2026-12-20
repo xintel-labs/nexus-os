@@ -86,6 +86,21 @@ This `nexus-os` repository contains the core components for deploying and managi
 - `docs/`: Comprehensive documentation and detailed step-by-step guides for installation and setup.
 - `scripts/`: Setup and deployment scripts. The current scripted host setup sequence is `s1_init_nexus_os.sh` → `s2_init_env_vars.sh` → `s3_backup_etc_configs.sh` → `networking/s4_deploy_configs.sh` → `networking/s5_apply_configs.sh` → `networking/s6_validate_configs.sh` → `networking/s7_activate_services.sh`. Docker app-data initialization currently begins with `d1_docker_init.sh`. The NEXUS framework itself is installed by `n1_install_nexus.sh` (unpacks the release bundle into `/srv/nexus`, installs `nexus.service`, and persists `NEXUS_WEB_BIND=all` so the dashboard is reachable on the LAN).
 
+## NEXUS framework release
+
+The NEXUS framework is distributed as pre-built, air-gapped release bundles (the source is closed during Alpha/Beta). Download the bundle for your architecture from the release page:
+
+- **Edge server (RK3588, aarch64):** `nexus-edge-<version>-aarch64.tar.zst` + `install_as_service.sh` (or use `scripts/n1_install_nexus.sh`).
+- **Linux desktop (x86_64):** `nexus-edge-<version>-x86_64.run` (or the `.tar.zst` + `install.sh`).
+
+Releases: <https://github.com/xintel-labs/nexus-os/releases> (tag `nexus-edge-<version>`).
+
+On an edge node:
+
+```sh
+sudo sh scripts/n1_install_nexus.sh /path/to/nexus-edge-<version>-aarch64.tar.zst
+```
+
 ## Getting Started
 
 To deploy NEXUS-OS on a fresh RK3588-based system, follow the setup guides in the `docs/` folder.
