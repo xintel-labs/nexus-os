@@ -144,9 +144,11 @@ We welcome contributions to NEXUS-OS! Please refer to the `CONTRIBUTING.md` file
 ## License
 
 Unless otherwise stated, this repository is licensed under Apache-2.0.
-The NEXUS framework is licensed as non-commercial Business Source License and
+The NEXUS framework ([Release](https://github.com/xintel-labs/nexus-os/releases)) is licensed as [Functional Source License](https://github.com/xintel-labs/nexus-docs/blob/main/docs/nexus-licensing.mdx), which is a derivative of the Apache-2.0 license and
 is not yet open sourced.
 Some subdirectories may be licensed differently; see the local LICENSE files.
+
+
 
 ## Acknowledgments
 
